@@ -2,6 +2,8 @@
 
 A lightweight utility audio plugin that displays note frequencies and their harmonic relationships. Perfect for tuning drums, EQ work, and understanding the frequency spectrum of musical notes.
 
+![image](image.png)
+
 ## Features
 
 - **Note Selection**: Choose any note (C, D, E, F, G, A, B) with sharp or flat modifiers
