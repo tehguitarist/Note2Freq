@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, windows-latest, ubuntu-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libasound2-dev libjack-jackd2-dev ladspa-sdk libcurl4-openssl-dev \
+            libfreetype6-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxrender-dev libwebkit2gtk-4.1-dev \
+            libglu1-mesa-dev mesa-common-dev
+
+      - name: Configure (Windows)
+        if: runner.os == 'Windows'
+        run: cmake -B build
+
+      - name: Configure (macOS/Linux)
+        if: runner.os != 'Windows'
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Validate AU (auval)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/Note2Freq_artefacts/Release/AU/Note2Freq.component" ~/Library/Audio/Plug-Ins/Components/
+
+          # On a clean CI runner the freshly-copied .component isn't registered with the
+          # AudioComponentRegistrar yet, so auval reports "didn't find the component" / -50.
+          # Bounce the registrar so it rescans ~/Library/Audio/Plug-Ins/Components and retry.
+          ok=0
+          for i in 1 2 3 4; do
+            if auval -v aufx Nf8x Manu; then ok=1; break; fi
+            echo "::warning::auval attempt $i failed; bouncing AudioComponentRegistrar and retrying"
+            killall -9 AudioComponentRegistrar 2>/dev/null || true
+            sleep 5
+          done
+          [ "$ok" = 1 ]

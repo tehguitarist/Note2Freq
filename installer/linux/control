@@ -1,0 +1,9 @@
+Package: note2freq
+Version: __VERSION__
+Section: sound
+Priority: optional
+Architecture: amd64
+Maintainer: Leigh Pierce <leighpierce@me.com>
+Description: Note2Freq plugin (VST3)
+ A lightweight utility audio plugin that displays note frequencies and their
+ harmonic relationships. Zero-latency passthrough; no audio processing.

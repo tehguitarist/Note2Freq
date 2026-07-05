@@ -21,9 +21,16 @@ A lightweight utility audio plugin that displays note frequencies and their harm
 
 ## Installation
 
-1. Download the latest release
-2. Copy `Note2Freq.component` to `~/Library/Audio/Plug-Ins/Components/`
-3. Rescan plugins in your DAW
+Grab the latest build for your platform from [Releases](../../releases) —
+each one ships both a raw zip and a native installer:
+
+- **macOS**: `Note2Freq-macOS-vX.Y.Z-Installer.pkg` (signed & notarized,
+  installs AU + VST3) or the `.zip` if you'd rather place the bundles
+  yourself
+- **Windows**: `Note2Freq-Windows-vX.Y.Z-Installer.exe` (VST3) or the `.zip`
+- **Linux**: `Note2Freq-Linux-vX.Y.Z-Installer.deb` (VST3) or the `.zip`
+
+Then rescan plugins in your DAW.
 
 ## Usage
 
@@ -37,19 +44,29 @@ The plugin displays frequencies for all octaves (0-10) in an easy-to-read grid f
 ## Building from Source
 
 ### Requirements
-- macOS (arm64)
-- Xcode
-- JUCE framework
+- CMake 3.22+
+- macOS (Xcode) for AU + VST3, or Windows/Linux for VST3 only
 
-### Build Instructions
-1. Clone the repository
-2. Open `Note2Freq.jucer` in Projucer
-3. Generate Xcode project
-4. Build in Xcode (use Release configuration for optimised build)
+### Build Instructions (CMake)
+1. Clone the repository with submodules: `git clone --recurse-submodules <repo-url>`
+2. `cmake -B build -DCMAKE_BUILD_TYPE=Release` (omit `-DCMAKE_BUILD_TYPE` on Windows)
+3. `cmake --build build --config Release --parallel`
+4. Artefacts land at `build/Note2Freq_artefacts/Release/AU/Note2Freq.component`
+   (macOS only) and `build/Note2Freq_artefacts/Release/VST3/Note2Freq.vst3`
+
+CI builds macOS/Windows/Linux and validates the AU with `auval` on every
+push; releases are built, signed (macOS), notarized, packaged into
+installers, and published from GitHub Actions (see
+[.claude/rules/build.md](.claude/rules/build.md)).
+
+### Build Instructions (Projucer, for local editing)
+1. Open `Note2Freq.jucer` in Projucer
+2. Generate Xcode project
+3. Build in Xcode (use Release configuration for optimised build)
 
 ## Technical Details
 
-- **Format**: AU (Audio Unit)
+- **Format**: AU (Audio Unit, macOS) and VST3 (macOS, Windows, Linux)
 - **Type**: Audio Effect Plugin
 - **Processing**: Zero-latency passthrough
 - **Tuning Reference**: A440 (440 Hz)
