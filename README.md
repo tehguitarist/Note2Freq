@@ -1,5 +1,9 @@
 # Note2Freq
 
+![Build](https://github.com/tehguitarist/Note2Freq/actions/workflows/ci.yml/badge.svg?branch=main)
+[![License](https://img.shields.io/badge/License-AGPLv3-blue.svg)](https://opensource.org/license/agpl-v3)
+[![Downloads](https://img.shields.io/github/downloads/tehguitarist/Note2Freq/total)](https://somsubhra.github.io/github-release-stats/?username=tehguitarist&repository=Note2Freq&page=1&per_page=30)
+
 A lightweight utility audio plugin that displays note frequencies and their harmonic relationships. Perfect for tuning drums, EQ work, and understanding the frequency spectrum of musical notes.
 
 ![image](image.png)
